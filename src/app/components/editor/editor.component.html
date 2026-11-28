@@ -1,6 +1,6 @@
 <!-- Line Numbers Gutter -->
 @if (editor.showLineNumbers()) {
-  <app-line-numbers />
+  <app-line-numbers (wheelScroll)="onGutterWheel($event)" />
 }
 
 <!-- Code / Text Editor Textarea -->

@@ -240,6 +240,12 @@ export class EditorComponent implements AfterViewInit, OnDestroy {
     }
   }
 
+  onGutterWheel(deltaY: number): void {
+    if (!this.editorArea) return;
+    this.editorArea.nativeElement.scrollTop += deltaY;
+    this.syncGutterScroll();
+  }
+
   onContextMenu(event: MouseEvent): void {
     event.preventDefault();
     this.ui.openContextMenu(event.clientX, event.clientY);

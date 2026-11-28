@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16">
+  <style>
+    .lipi-monogram {
+      fill: none;
+      stroke: #1E2022;
+      stroke-width: 1.75;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+    }
+    @media (prefers-color-scheme: dark) {
+      .lipi-monogram {
+        stroke: #38BDF8;
+      }
+    }
+  </style>
+  <g class="lipi-monogram">
+    <line x1="2.5" y1="9.5" x2="6" y2="9.5" />
+    <path d="M 9 4.5 L 9 11.5 C 9 13.2, 7.5 13.8, 5.8 13.8 C 4.2 13.8, 3.8 12.6, 3.8 11.2 C 3.8 10, 4.4 9.5, 5.8 9.5" />
+    <path d="M 9 4.5 L 12.5 4.5 L 12.5 2" />
+  </g>
+</svg>

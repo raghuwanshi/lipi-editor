@@ -170,7 +170,7 @@ export class EditorService {
       pos = nextNewline + 1;
       line++;
     }
-    this.setCaretRange(pos, pos);
+    this.setCaretRange(pos, text.indexOf('\n', pos), true);
   }
 
   setEditorElement(el: HTMLTextAreaElement | null): void {
@@ -185,10 +185,10 @@ export class EditorService {
     return this.editorElement;
   }
 
-  setCaretRange(start: number, end: number): void {
+  setCaretRange(start: number, end: number, preventScroll = false): void {
     if (this.editorElement) {
-      this.editorElement.focus();
       this.editorElement.setSelectionRange(start, end);
+      this.editorElement.focus({ preventScroll });
       this.updateCaretPosition();
     }
   }

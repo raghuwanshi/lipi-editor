@@ -50,3 +50,19 @@ textarea::-webkit-scrollbar-thumb:hover,
 div::-webkit-scrollbar-thumb:hover {
   background: rgba(156, 163, 175, 0.7);
 }
+
+/* Resolution-adaptive icons: single-glyph 𑀮𑀺 monogram on standard/low-res (1x) displays, full wordmark on high-DPI displays */
+.lipi-icon-16 {
+  display: block;
+}
+.lipi-icon-full {
+  display: none;
+}
+@media (-webkit-min-device-pixel-ratio: 1.5), (min-resolution: 144dpi) {
+  .lipi-icon-16 {
+    display: none;
+  }
+  .lipi-icon-full {
+    display: block;
+  }
+}

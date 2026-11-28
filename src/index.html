@@ -5,7 +5,21 @@
   <title>Lipi Editor</title>
   <base href="/">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <link rel="icon" type="image/x-icon" href="favicon.ico">
+  <!-- Low-resolution / 16x16 specific tab icons (Single glyph 𑀮𑀺 monogram) -->
+  <link rel="icon" type="image/svg+xml" sizes="16x16" href="icons/favicon-16x16.svg">
+  <link rel="icon" type="image/png" sizes="16x16" href="icons/favicon-light-ink-16x16.png" media="(prefers-color-scheme: light)">
+  <link rel="icon" type="image/png" sizes="16x16" href="icons/favicon-dark-slate-16x16.png" media="(prefers-color-scheme: dark)">
+
+  <!-- High-resolution / scalable vector favicon (Full 𑀮𑀺पि wordmark) -->
+  <link rel="icon" type="image/svg+xml" sizes="any" href="icons/favicon.svg">
+  <link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-light-ink-32x32.png" media="(prefers-color-scheme: light)">
+  <link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-dark-slate-32x32.png" media="(prefers-color-scheme: dark)">
+
+  <!-- iOS / macOS Home Screen & Dock icon -->
+  <link rel="apple-touch-icon" sizes="180x180" href="icons/app-icon-light-ink-180x180.png">
+  <link rel="manifest" href="manifest.webmanifest">
+  <meta name="theme-color" content="#FAF7F0" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#0F172A" media="(prefers-color-scheme: dark)">
 </head>
 <body>
   <app-root></app-root>

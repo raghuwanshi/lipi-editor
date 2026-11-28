@@ -1,5 +1,6 @@
 <div
   #lineGutter
+  (wheel)="onWheel($event)"
   class="min-w-12 w-auto h-full select-none shrink-0 border-r text-right pr-2 pl-2 pt-2 pb-2 font-mono leading-normal opacity-50 overflow-hidden"
   [class]="editor.isDarkMode() ? 'bg-slate-800/40 border-slate-700 text-slate-400' : 'bg-slate-100/70 border-slate-200 text-slate-400'"
   [style.font-size.px]="editor.effectiveFontSize()"
@@ -10,7 +11,7 @@
       [style.height.px]="item.height"
       [class.text-sky-500]="item.lineNumber === editor.currentLineNumber()"
       [class.font-bold]="item.lineNumber === editor.currentLineNumber()"
-      class="overflow-hidden leading-normal cursor-pointer hover:opacity-100 transition-opacity"
+      class="overflow-hidden leading-normal cursor-default hover:opacity-100 transition-opacity"
       (click)="onLineClick(item.lineNumber)"
       [title]="'Line ' + item.lineNumber + (item.visualLines > 1 ? ' (' + item.visualLines + ' lines)' : '')"
     >
