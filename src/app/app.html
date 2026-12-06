@@ -30,6 +30,36 @@
   <app-snippets-modal />
   <app-about-modal />
 
+  <!-- PLUGIN DIALOG HOST -->
+  @if (ui.activePluginDialog(); as pluginDialog) {
+    <div
+      class="fixed inset-0 z-50 flex items-center justify-center"
+      [class]="pluginDialog.backdrop ? 'bg-black/40 backdrop-blur-xs' : 'pointer-events-none'"
+      (click)="pluginDialog.backdrop && ui.closePluginDialog()"
+    >
+      <div
+        [appDraggableDialog]="pluginDialog.draggable"
+        class="min-w-96 max-w-[95vw] rounded-xl shadow-2xl border p-4 text-xs pointer-events-auto animate-in fade-in zoom-in-95"
+        [class]="editor.isDarkMode() ? 'bg-slate-800 border-slate-700 text-slate-200' : 'bg-white border-slate-200 text-slate-800'"
+        (click)="$event.stopPropagation()"
+      >
+        <div
+          appDraggableHandle
+          class="flex items-center justify-between pb-2 mb-3 border-b border-slate-200 dark:border-slate-700 select-none"
+          [class.cursor-move]="pluginDialog.draggable"
+        >
+          <h3 class="font-bold text-sm">{{ pluginDialog.title }}</h3>
+          <button
+            (click)="ui.closePluginDialog()"
+            class="text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 cursor-pointer"
+            aria-label="Close dialog"
+          >✕</button>
+        </div>
+        <ng-container *ngComponentOutlet="pluginDialog.component" />
+      </div>
+    </div>
+  }
+
   <!-- HIDDEN FILE INPUT FOR OPEN FILE -->
   <input
     #fileInput

@@ -131,6 +131,15 @@
                 @if (editor.fontFamily() === font.value) { <span>✓</span> }
               </button>
             }
+            @if (getPluginsForGroup('Format').length > 0) {
+              <div class="my-1 border-t border-slate-200 dark:border-slate-700"></div>
+              @for (plugin of getPluginsForGroup('Format'); track plugin.id) {
+                <button (click)="executePlugin(plugin)" class="w-full text-left px-3 py-1.5 hover:bg-sky-500 hover:text-white flex items-center space-x-2">
+                  @if (plugin.icon) { <span>{{ plugin.icon }}</span> }
+                  <span>{{ plugin.menuLabel }}</span>
+                </button>
+              }
+            }
           </div>
         }
       </div>
@@ -172,9 +181,45 @@
             <button (click)="editor.cleanExtraWhitespace(); ui.closeMenus()" class="w-full text-left px-3 py-1.5 hover:bg-sky-500 hover:text-white">
               Trim Duplicate Spaces / Lines
             </button>
+            @if (getPluginsForGroup('Tools').length > 0) {
+              <div class="my-1 border-t border-slate-200 dark:border-slate-700"></div>
+              @for (plugin of getPluginsForGroup('Tools'); track plugin.id) {
+                <button (click)="executePlugin(plugin)" class="w-full text-left px-3 py-1.5 hover:bg-sky-500 hover:text-white flex items-center space-x-2">
+                  @if (plugin.icon) { <span>{{ plugin.icon }}</span> }
+                  <span>{{ plugin.menuLabel }}</span>
+                </button>
+              }
+            }
           </div>
         }
       </div>
+
+      <!-- Dynamic Export Menu (Visible only when Export plugins are registered) -->
+      @if (getPluginsForGroup('Export').length > 0) {
+        <div class="relative">
+          <button
+            (click)="toggleMenu('export', $event)"
+            (mouseover)="toggleMenu('export', $event)"
+            [class]="ui.activeMenu() === 'export' ? (editor.isDarkMode() ? 'bg-slate-700 text-white' : 'bg-slate-200 text-slate-900') : 'hover:bg-slate-200/60 dark:hover:bg-slate-700/60'"
+            class="px-2 py-1 rounded text-xs font-medium transition-colors"
+          >
+            Export
+          </button>
+          @if (ui.activeMenu() === 'export') {
+            <div
+              class="absolute left-0 top-full mt-1 w-48 rounded-lg shadow-xl border z-50 py-1 text-xs"
+              [class]="editor.isDarkMode() ? 'bg-slate-800 border-slate-700 text-slate-200' : 'bg-white border-slate-200 text-slate-700'"
+            >
+              @for (plugin of getPluginsForGroup('Export'); track plugin.id) {
+                <button (click)="executePlugin(plugin)" class="w-full text-left px-3 py-1.5 hover:bg-sky-500 hover:text-white flex items-center space-x-2">
+                  @if (plugin.icon) { <span>{{ plugin.icon }}</span> }
+                  <span>{{ plugin.menuLabel }}</span>
+                </button>
+              }
+            </div>
+          }
+        </div>
+      }
 
       <!-- View Menu -->
       <div class="relative">

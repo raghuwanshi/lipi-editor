@@ -14,6 +14,7 @@ export interface SnippetMatch {
 export class SnippetService {
   readonly snippetRules = signal<SnippetRule[]>([...DEFAULT_SNIPPET_RULES]);
   readonly autoReplaceEnabled = signal<boolean>(true);
+  private nextRuleSeq = 0;
 
   toggleAutoReplace(): void {
     this.autoReplaceEnabled.update((v) => !v);
@@ -26,7 +27,7 @@ export class SnippetService {
     }
 
     const newRule: SnippetRule = {
-      id: Date.now().toString(),
+      id: `${Date.now()}-${++this.nextRuleSeq}`,
       trigger: trimmedTrigger,
       replacement,
       description: description.trim() || 'Custom Rule',

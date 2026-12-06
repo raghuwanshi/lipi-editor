@@ -3,11 +3,12 @@ import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { EditorService } from '../../../services/editor.service';
 import { UiStateService } from '../../../services/ui-state.service';
+import { DraggableDialogDirective } from '../../../directives/draggable-dialog.directive';
 
 @Component({
   selector: 'app-find-modal',
   standalone: true,
-  imports: [CommonModule, FormsModule],
+  imports: [CommonModule, FormsModule, DraggableDialogDirective],
   templateUrl: './find-modal.component.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })

@@ -9,6 +9,8 @@ import {
 import { CommonModule } from '@angular/common';
 import { EditorService } from './services/editor.service';
 import { UiStateService } from './services/ui-state.service';
+import { SnippetService } from './services/snippet.service';
+import { APP_PLUGINS, PluginContext } from './core/plugin.token';
 import { HeaderComponent } from './components/header/header.component';
 import { ToolbarComponent } from './components/toolbar/toolbar.component';
 import { EditorComponent } from './components/editor/editor.component';
@@ -18,6 +20,7 @@ import { ContextMenuComponent } from './components/context-menu/context-menu.com
 import { FindModalComponent } from './components/modals/find-modal/find-modal.component';
 import { SnippetsModalComponent } from './components/modals/snippets-modal/snippets-modal.component';
 import { AboutModalComponent } from './components/modals/about-modal/about-modal.component';
+import { DraggableDialogDirective } from './directives/draggable-dialog.directive';
 import * as EC from './constants/editor.constants';
 
 @Component({
@@ -34,6 +37,7 @@ import * as EC from './constants/editor.constants';
     FindModalComponent,
     SnippetsModalComponent,
     AboutModalComponent,
+    DraggableDialogDirective,
   ],
   templateUrl: './app.html',
   styleUrl: './app.css',
@@ -44,6 +48,19 @@ export class App {
 
   protected readonly editor = inject(EditorService);
   protected readonly ui = inject(UiStateService);
+  protected readonly snippets = inject(SnippetService);
+  private readonly plugins = inject(APP_PLUGINS, { optional: true }) ?? [];
+
+  constructor() {
+    const ctx: PluginContext = {
+      editor: this.editor,
+      snippets: this.snippets,
+      ui: this.ui,
+    };
+    for (const plugin of this.plugins) {
+      plugin.onInit?.(ctx);
+    }
+  }
 
   @HostListener('document:click')
   onDocumentClick(): void {
@@ -103,6 +120,12 @@ export class App {
     } else if (event.key === 'F5') {
       event.preventDefault();
       this.editor.insertTimestamp();
+    } else if (event.key === 'Escape') {
+      if (this.ui.activePluginDialog()) {
+        this.ui.closePluginDialog();
+      } else if (this.ui.isFindModalOpen()) {
+        this.ui.closeFindModal();
+      }
     }
   }
 
