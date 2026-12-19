@@ -5,10 +5,22 @@ import type { UiStateService } from '../services/ui-state.service';
 
 export type PluginMenuGroup = 'Tools' | 'Export' | 'Format' | 'File' | 'Edit' | 'View' | 'Help';
 
+export interface TextRange {
+  start: number;
+  end: number;
+}
+
 export interface PluginContext {
   editor: EditorService;
   snippets: SnippetService;
   ui: UiStateService;
+}
+
+export interface EditorInputEventContext extends PluginContext {
+  caretPos: number;
+  selectionEnd: number;
+  text: string;
+  inputEvent: InputEvent;
 }
 
 export interface PluginDialogOptions {
@@ -27,6 +39,7 @@ export interface AppPlugin {
   dialogOptions?: PluginDialogOptions;
   onExecute?: (ctx: PluginContext) => void;
   onInit?: (ctx: PluginContext) => void;
+  onEditorInput?: (ctx: EditorInputEventContext) => boolean | void;
 }
 
 export const APP_PLUGINS = new InjectionToken<AppPlugin[]>('APP_PLUGINS');

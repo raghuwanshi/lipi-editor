@@ -13,6 +13,7 @@ import { EditorService } from '../../services/editor.service';
 import { UiStateService } from '../../services/ui-state.service';
 import { SnippetService } from '../../services/snippet.service';
 import { LineNumbersComponent } from '../line-numbers/line-numbers.component';
+import { APP_PLUGINS, EditorInputEventContext } from '../../core/plugin.token';
 import * as EC from '../../constants/editor.constants';
 import { LineNumberInfo } from '../../models/line-number.model';
 
@@ -45,6 +46,7 @@ export class EditorComponent implements AfterViewInit, OnDestroy {
   protected readonly editor = inject(EditorService);
   protected readonly ui = inject(UiStateService);
   protected readonly snippets = inject(SnippetService);
+  private readonly plugins = inject(APP_PLUGINS, { optional: true }) ?? [];
 
   private resizeObserver: ResizeObserver | null = null;
   private rafId: number | null = null;
@@ -209,6 +211,23 @@ export class EditorComponent implements AfterViewInit, OnDestroy {
     // 2. Coalesce user typing into lightweight delta steps
     this.editor.recordTypingInput(event as InputEvent);
     this.editor.updateCaretPosition();
+
+    // 3. Allow plugins (e.g., lexical text-transformer) to inspect/transform ranges
+    const inputCtx: EditorInputEventContext = {
+      editor: this.editor,
+      snippets: this.snippets,
+      ui: this.ui,
+      caretPos: textarea.selectionStart,
+      selectionEnd: textarea.selectionEnd,
+      text: textarea.value,
+      inputEvent: event as InputEvent,
+    };
+    for (const plugin of this.plugins) {
+      if (plugin.onEditorInput?.(inputCtx)) {
+        break;
+      }
+    }
+
     this.scheduleLineHeightUpdate();
     this.syncGutterScroll();
   }

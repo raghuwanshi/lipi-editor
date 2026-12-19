@@ -42,9 +42,22 @@ import { EditorService, UiStateService } from '../../app/core';
         <p class="text-[11px] text-amber-500">{{ statusMessage() }}</p>
       }
 
-      <!-- 3x4 Action Grid matching prototype layout -->
+      <div class="pt-1">
+        <label class="inline-flex items-center space-x-1.5 text-[11px] cursor-pointer" for="encrypter-randomize">
+          <input
+            id="encrypter-randomize"
+            type="checkbox"
+            [ngModel]="randomizeEncrypt()"
+            (ngModelChange)="randomizeEncrypt.set($event)"
+            class="rounded text-sky-500 cursor-pointer"
+          />
+          <span>Randomize Encrypt</span>
+        </label>
+      </div>
+
+      <!-- 3x3 Action Grid -->
       <div class="grid grid-cols-3 gap-1.5 pt-2 border-t border-slate-200 dark:border-slate-700">
-        <!-- Row 1: Standard Encrypt / Decrypt -->
+        <!-- Row 1: Encrypt / Decrypt -->
         <button
           type="button"
           [disabled]="!canUsePassword()"
@@ -69,32 +82,7 @@ import { EditorService, UiStateService } from '../../app/core';
           DeCrypt
         </button>
 
-        <!-- Row 2: Random Encrypt / Decrypt -->
-        <button
-          type="button"
-          [disabled]="!canUsePassword()"
-          (click)="onRandomEncrypt()"
-          class="px-2.5 py-1.5 rounded text-[11px] font-medium whitespace-nowrap bg-sky-600 hover:bg-sky-500 disabled:opacity-40 disabled:pointer-events-none text-white transition-colors"
-        >
-          Random EnCrypt
-        </button>
-        <button
-          type="button"
-          (click)="onAddRandomDecrypter()"
-          class="px-2.5 py-1.5 rounded text-[11px] font-medium whitespace-nowrap border border-slate-300 dark:border-slate-600 hover:bg-slate-100 dark:hover:bg-slate-700 disabled:opacity-40 disabled:pointer-events-none transition-colors"
-        >
-          Add Random DeCrypter
-        </button>
-        <button
-          type="button"
-          [disabled]="!canUsePassword()"
-          (click)="onRandomDecrypt()"
-          class="px-2.5 py-1.5 rounded text-[11px] font-medium whitespace-nowrap bg-indigo-600 hover:bg-indigo-500 disabled:opacity-40 disabled:pointer-events-none text-white transition-colors"
-        >
-          Random DeCrypt
-        </button>
-
-        <!-- Row 3: Escape / UnEscape -->
+        <!-- Row 2: Escape / UnEscape -->
         <button
           type="button"
           (click)="onEscape()"
@@ -117,7 +105,7 @@ import { EditorService, UiStateService } from '../../app/core';
           UnEscape
         </button>
 
-        <!-- Row 4: Base64 & Execute -->
+        <!-- Row 3: Base64 & Execute -->
         <button
           type="button"
           (click)="onBase64Encode()"
@@ -159,6 +147,7 @@ export class EncrypterDialogComponent {
 
   readonly password = signal<string>('');
   readonly confirmPassword = signal<string>('');
+  readonly randomizeEncrypt = signal<boolean>(false);
   readonly statusMessage = signal<string>('');
 
   readonly mismatchError = computed(() => {
@@ -174,36 +163,28 @@ export class EncrypterDialogComponent {
   // --- Row 1 Handlers ---
   onEncrypt(): void {
     if (!this.canUsePassword()) return;
-    this.runTextTransform((text) => this.encrypt(text, this.password()));
+    this.runTextTransform((text) =>
+      this.randomizeEncrypt() ? this.randomEncrypt(text, this.password()) : this.encrypt(text, this.password()),
+    );
   }
 
   onAddDecrypter(): void {
     if (!this.canUsePassword()) return;
-    this.runTextTransform((text) => this.addDecrypter(text, this.password()));
+    this.runTextTransform((text) =>
+      this.randomizeEncrypt()
+        ? this.addRandomDecrypter(text, this.password())
+        : this.addDecrypter(text, this.password()),
+    );
   }
 
   onDecrypt(): void {
     if (!this.canUsePassword()) return;
-    this.runTextTransform((text) => this.decrypt(text, this.password()));
+    this.runTextTransform((text) =>
+      this.randomizeEncrypt() ? this.randomDecrypt(text, this.password()) : this.decrypt(text, this.password()),
+    );
   }
 
   // --- Row 2 Handlers ---
-  onRandomEncrypt(): void {
-    if (!this.canUsePassword()) return;
-    this.runTextTransform((text) => this.randomEncrypt(text, this.password()));
-  }
-
-  onAddRandomDecrypter(): void {
-    if (!this.canUsePassword()) return;
-    this.runTextTransform((text) => this.addRandomDecrypter(text, this.password()));
-  }
-
-  onRandomDecrypt(): void {
-    if (!this.canUsePassword()) return;
-    this.runTextTransform((text) => this.randomDecrypt(text, this.password()));
-  }
-
-  // --- Row 3 Handlers ---
   onEscape(): void {
     this.runTextTransform((text) => this.escapeText(text));
   }
@@ -216,7 +197,7 @@ export class EncrypterDialogComponent {
     this.runTextTransform((text) => this.unescapeText(text));
   }
 
-  // --- Row 4 Handlers ---
+  // --- Row 3 Handlers ---
   onBase64Encode(): void {
     this.runTextTransform((text) => this.base64Encode(text));
   }

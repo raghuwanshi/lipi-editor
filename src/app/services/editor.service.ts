@@ -185,6 +185,47 @@ export class EditorService {
     return this.editorElement;
   }
 
+  getSelectionRange(): { start: number; end: number } {
+    if (this.editorElement) {
+      return {
+        start: this.editorElement.selectionStart,
+        end: this.editorElement.selectionEnd,
+      };
+    }
+    return {
+      start: this.caretPos(),
+      end: this.selectionEnd(),
+    };
+  }
+
+  getTextLength(): number {
+    return this.editorElement ? this.editorElement.value.length : this.text().length;
+  }
+
+  getRangeText(start: number, end: number): string {
+    const val = this.editorElement ? this.editorElement.value : this.text();
+    const safeStart = Math.max(0, Math.min(start, val.length));
+    const safeEnd = Math.max(safeStart, Math.min(end, val.length));
+    return val.substring(safeStart, safeEnd);
+  }
+
+  replaceRange(
+    start: number,
+    end: number,
+    newText: string,
+    selectMode: 'select' | 'start' | 'end' | 'preserve' = 'end'
+  ): void {
+    this.applyRangeEdit(start, end, newText, selectMode);
+  }
+
+  replaceRanges(
+    edits: { start: number; end: number; newText: string }[],
+    caretAfter?: number
+  ): void {
+    const caretBefore = this.getSelectionRange().start;
+    this.applyBatchRangeEdit(edits, caretBefore, caretAfter);
+  }
+
   setCaretRange(start: number, end: number, preventScroll = false): void {
     if (this.editorElement) {
       this.editorElement.setSelectionRange(start, end);
