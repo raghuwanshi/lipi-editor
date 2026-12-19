@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, ElementRef, ViewChild, inject, output } from '@angular/core';
+import { ChangeDetectionStrategy, Component, ElementRef, ViewChild, afterEveryRender, inject, output } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { EditorService } from '../../services/editor.service';
 
@@ -22,6 +22,15 @@ export class LineNumbersComponent {
   @ViewChild('lineGutter') lineGutter!: ElementRef<HTMLDivElement>;
   protected readonly editor = inject(EditorService);
   readonly wheelScroll = output<number>();
+
+  constructor() {
+    afterEveryRender(() => {
+      const editorEl = this.editor.getEditorElement();
+      if (editorEl && this.lineGutter) {
+        this.lineGutter.nativeElement.scrollTop = editorEl.scrollTop;
+      }
+    });
+  }
 
   syncScroll(scrollTop: number): void {
     if (this.lineGutter) {

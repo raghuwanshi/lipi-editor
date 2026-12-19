@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, inject, output } from '@angular/core';
+import { ChangeDetectionStrategy, Component, inject, output, signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { EditorService } from '../../services/editor.service';
 import { UiStateService } from '../../services/ui-state.service';
@@ -32,6 +32,7 @@ export class HeaderComponent {
   readonly fontOptions = FONT_OPTIONS;
   readonly zoomStep = EC.ZOOM_STEP;
   readonly openFileInput = output<void>();
+  readonly expandedSection = signal<string | null>(null);
 
   getPluginsForGroup(group: PluginMenuGroup): AppPlugin[] {
     return this.plugins.filter((plugin) => plugin.menuLabel && (plugin.menuGroup ?? 'Tools') === group);
@@ -61,5 +62,18 @@ export class HeaderComponent {
       || (this.ui.activeMenu() !== null
         && this.ui.activeMenu() !== name))
       this.ui.toggleMenu(name);
+  }
+
+  toggleHamburgerMenu(event: MouseEvent): void {
+    event.stopPropagation();
+    if (this.ui.activeMenu() !== 'hamburger') {
+      this.expandedSection.set(null);
+    }
+    this.ui.toggleMenu('hamburger');
+  }
+
+  toggleAccordionSection(section: string, event: MouseEvent): void {
+    event.stopPropagation();
+    this.expandedSection.update((current) => (current === section ? null : section));
   }
 }
