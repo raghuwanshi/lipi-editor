@@ -1,44 +1,22 @@
-import { AppPlugin, EditorInputEventContext, PluginContext, TextRange } from '../../app/core';
-
-interface PluginSnippetDefinition {
-  trigger: string;
-  replacement: string;
-  description: string;
-}
+import { inject } from '@angular/core';
+import {
+  AppPlugin,
+  EditorInputEventContext,
+  EditorKeyDownEventContext,
+  PluginContext,
+  PluginStatusItem,
+  TextRange,
+} from '../../app/core';
+import { applyItransInput, handleItransKeyDown } from './itrans-transliterator';
+import { TextTransformerDialogComponent } from './text-transformer-dialog.component';
+import { TextTransformerService } from './text-transformer.service';
 
 interface LexicalTokenMatch {
   range: TextRange;
   replacement: string;
 }
 
-const TEXT_TRANSFORMER_SNIPPETS: readonly PluginSnippetDefinition[] = [
-  {
-    trigger: ':sig:',
-    replacement: 'Best regards,\nLipi Editor',
-    description: 'Signature block (Text Transformer)',
-  },
-  {
-    trigger: ':arrow:',
-    replacement: '→',
-    description: 'Right arrow symbol (Text Transformer)',
-  },
-  {
-    trigger: ':check:',
-    replacement: '✔',
-    description: 'Checkmark symbol (Text Transformer)',
-  },
-  {
-    trigger: ':divider:',
-    replacement: '----------------------------------------',
-    description: 'Horizontal section divider (Text Transformer)',
-  },
-  {
-    trigger: ':lipi:',
-    replacement: '𑀮𑀺पि',
-    description: 'Lipi script mark (Text Transformer)',
-  },
-];
-
+const SNIPPET_LOOKBACK_LIMIT = 40;
 const LEXICAL_LOOKBACK_LIMIT = 120;
 const PARAM_TOKEN_REGEX = /:(upper|lower|title)\(([^()\r\n]+)\):$/;
 
@@ -79,19 +57,64 @@ function scanLexicalTokenAtCaret(ctx: EditorInputEventContext): LexicalTokenMatc
   };
 }
 
+let transformerService: TextTransformerService | null = null;
+
 export const TEXT_TRANSFORMER_PLUGIN: AppPlugin = {
   id: 'text-transformer',
+  menuLabel: 'Text Transformer Settings...',
+  menuGroup: 'Tools',
+  icon: 'अ',
+  dialogComponent: TextTransformerDialogComponent,
+  dialogOptions: {
+    backdrop: true,
+    draggable: true,
+  },
 
-  onInit(ctx: PluginContext): void {
-    const existingTriggers = new Set(ctx.snippets.snippetRules().map((r) => r.trigger));
-    for (const rule of TEXT_TRANSFORMER_SNIPPETS) {
-      if (!existingTriggers.has(rule.trigger)) {
-        ctx.snippets.addNewRule(rule.trigger, rule.replacement, rule.description);
-      }
+  onInit(): void {
+    transformerService = inject(TextTransformerService);
+  },
+
+  onEditorKeyDown(ctx: EditorKeyDownEventContext): boolean {
+    if (ctx.keyEvent.ctrlKey && (ctx.keyEvent.code === 'Space' || ctx.keyEvent.key === ' ')) {
+      ctx.keyEvent.preventDefault();
+      transformerService?.cycleMode();
+      return true;
     }
+
+    if (transformerService?.enabled() && transformerService.mode() === 'instant') {
+      return handleItransKeyDown(ctx);
+    }
+    return false;
   },
 
   onEditorInput(ctx: EditorInputEventContext): boolean {
+    const svc = transformerService;
+    if (!svc) return false;
+
+    // 1. Custom snippet triggers (independent of ITRANS enabled state)
+    if (svc.autoReplaceEnabled()) {
+      const lookbackStart = Math.max(0, ctx.caretPos - SNIPPET_LOOKBACK_LIMIT);
+      const lookback = ctx.editor.getRangeText(lookbackStart, ctx.caretPos);
+      const snippetMatch = svc.findMatchingSnippet(lookback, ctx.caretPos);
+      if (snippetMatch) {
+        ctx.editor.replaceRange(
+          snippetMatch.start,
+          snippetMatch.end,
+          snippetMatch.replacement,
+          'end'
+        );
+        return true;
+      }
+    }
+
+    // 2. ITRANS transliteration (with internal language dictionary lookup)
+    if (svc.enabled()) {
+      if (applyItransInput(ctx, svc.mode(), (w) => svc.lookupInternalWord(w))) {
+        return true;
+      }
+    }
+
+    // 3. Lexical parameterized token transforms
     const match = scanLexicalTokenAtCaret(ctx);
     if (!match) {
       return false;
@@ -99,5 +122,50 @@ export const TEXT_TRANSFORMER_PLUGIN: AppPlugin = {
 
     ctx.editor.replaceRange(match.range.start, match.range.end, match.replacement, 'end');
     return true;
+  },
+
+  statusItems(ctx: PluginContext): PluginStatusItem[] {
+    const modeLabels = {
+      instant: 'Instant',
+      word: 'Word',
+      line: 'Line',
+    } as const;
+
+    const modeBadgeClasses = {
+      instant: 'bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 border border-emerald-500/30',
+      word: 'bg-sky-500/15 text-sky-600 dark:text-sky-400 border border-sky-500/30',
+      line: 'bg-amber-500/15 text-amber-600 dark:text-amber-400 border border-amber-500/30',
+    } as const;
+
+    const modeDotClasses = {
+      instant: 'bg-emerald-500 animate-pulse',
+      word: 'bg-sky-500 animate-pulse',
+      line: 'bg-amber-500 animate-pulse',
+    } as const;
+
+    return [
+      {
+        id: 'text-transformer-mode',
+        text: () =>
+          transformerService?.enabled()
+            ? `ITRANS: ${modeLabels[transformerService.mode()]}`
+            : 'ITRANS: Off',
+        title: () => 'Click to configure Text Transformer (Ctrl+Space to cycle mode)',
+        className: () =>
+          transformerService?.enabled()
+            ? modeBadgeClasses[transformerService.mode()]
+            : 'bg-slate-200 dark:bg-slate-700 text-slate-500 border border-slate-300 dark:border-slate-600',
+        dotClassName: () =>
+          transformerService?.enabled()
+            ? modeDotClasses[transformerService.mode()]
+            : 'bg-slate-400',
+        onClick: () =>
+          ctx.ui.openPluginDialog(
+            TextTransformerDialogComponent,
+            'Text Transformer Settings...',
+            { backdrop: true, draggable: true }
+          ),
+      },
+    ];
   },
 };

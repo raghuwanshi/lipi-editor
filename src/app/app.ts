@@ -9,7 +9,6 @@ import {
 import { CommonModule } from '@angular/common';
 import { EditorService } from './services/editor.service';
 import { UiStateService } from './services/ui-state.service';
-import { SnippetService } from './services/snippet.service';
 import { APP_PLUGINS, PluginContext } from './core/plugin.token';
 import { HeaderComponent } from './components/header/header.component';
 import { ToolbarComponent } from './components/toolbar/toolbar.component';
@@ -18,7 +17,6 @@ import { CaretInspectorComponent } from './components/caret-inspector/caret-insp
 import { StatusBarComponent } from './components/status-bar/status-bar.component';
 import { ContextMenuComponent } from './components/context-menu/context-menu.component';
 import { FindModalComponent } from './components/modals/find-modal/find-modal.component';
-import { SnippetsModalComponent } from './components/modals/snippets-modal/snippets-modal.component';
 import { AboutModalComponent } from './components/modals/about-modal/about-modal.component';
 import { DraggableDialogDirective } from './directives/draggable-dialog.directive';
 import * as EC from './constants/editor.constants';
@@ -35,7 +33,6 @@ import * as EC from './constants/editor.constants';
     StatusBarComponent,
     ContextMenuComponent,
     FindModalComponent,
-    SnippetsModalComponent,
     AboutModalComponent,
     DraggableDialogDirective,
   ],
@@ -48,13 +45,11 @@ export class App {
 
   protected readonly editor = inject(EditorService);
   protected readonly ui = inject(UiStateService);
-  protected readonly snippets = inject(SnippetService);
   private readonly plugins = inject(APP_PLUGINS, { optional: true }) ?? [];
 
   constructor() {
     const ctx: PluginContext = {
       editor: this.editor,
-      snippets: this.snippets,
       ui: this.ui,
     };
     for (const plugin of this.plugins) {

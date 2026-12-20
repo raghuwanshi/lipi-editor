@@ -1,11 +1,11 @@
 <header
-  class="flex items-center justify-between px-3 py-1 border-b text-xs select-none gap-3"
+  class="grid grid-cols-[1fr_minmax(0,auto)_1fr] items-center px-3 py-1 border-b text-xs select-none gap-3"
   [class]="editor.isDarkMode() ? 'bg-slate-800/90 border-slate-700/80 text-slate-200' : 'bg-slate-100 border-slate-300 text-slate-700'"
 >
-  <!-- Left Side: Responsive Menus (Hamburger on small screens, Menubar on md+) -->
-  <div class="flex items-center shrink-0">
-    <!-- Narrow / Mobile: Single Hamburger Menu with Inline Accordion -->
-    <div class="relative md:hidden">
+  <!-- Left Side: Responsive Menus (Hamburger on small screens, Menubar on sm+) -->
+  <div class="flex items-center justify-start shrink-0 min-w-0">
+    <!-- Narrow / Mobile (< 640px): Single Hamburger Menu with Inline Accordion -->
+    <div class="relative sm:hidden">
       <button
         type="button"
         (click)="toggleHamburgerMenu($event)"
@@ -73,8 +73,8 @@
       }
     </div>
 
-    <!-- Desktop (md+): Horizontal Menubar -->
-    <div class="hidden md:flex items-center space-x-0.5">
+    <!-- Desktop (sm+): Horizontal Menubar -->
+    <div class="hidden sm:flex items-center space-x-0.5">
       @for (menu of [
         { id: 'file', label: 'File', width: 'w-48', tpl: fileMenuItems, hidden: false },
         { id: 'edit', label: 'Edit', width: 'w-52', tpl: editMenuItems, hidden: false },
@@ -108,8 +108,8 @@
     </div>
   </div>
 
-  <!-- Center: App Icon, Filename & App Title (Centered in available space, bounded between left and right) -->
-  <div class="flex items-center justify-center space-x-1.5 font-semibold text-sky-500 min-w-0 flex-1 px-2 overflow-hidden">
+  <!-- Center: App Icon, Filename & App Title (Exact center via 3-column grid, never overlaps menus) -->
+  <div class="flex items-center justify-center space-x-1.5 font-semibold text-sky-500 min-w-0 px-2 overflow-hidden">
     <!-- Low-Resolution / 1x screens: Crisp Single-Glyph 𑀮𑀺 Monogram (snapped to 16x16 grid) -->
     <svg class="h-4 w-4 shrink-0 lipi-icon-16" viewBox="0 0 16 16" fill="none" stroke="currentColor">
       <g stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
@@ -137,18 +137,7 @@
   </div>
 
   <!-- Right Side Quick Actions & Theme Toggle -->
-  <div class="flex items-center space-x-2 shrink-0">
-    <!-- Active Auto-Replace Indicator Badge -->
-    <button
-      (click)="snippets.toggleAutoReplace()"
-      [title]="'Snippet Engine: ' + (snippets.autoReplaceEnabled() ? 'Active' : 'Off')"
-      class="w-6 h-6 lg:w-auto lg:h-auto lg:px-2.5 lg:py-0.5 text-[11px] font-medium rounded-full flex items-center justify-center gap-1.5 transition-all"
-      [class]="snippets.autoReplaceEnabled() ? 'bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 border border-emerald-500/30' : 'bg-slate-200 dark:bg-slate-700 text-slate-500 border border-slate-300 dark:border-slate-600'"
-    >
-      <span class="w-2 h-2 rounded-full shrink-0" [class]="snippets.autoReplaceEnabled() ? 'bg-emerald-500 animate-pulse' : 'bg-slate-400'"></span>
-      <span class="hidden lg:inline whitespace-nowrap">Snippet Engine: {{ snippets.autoReplaceEnabled() ? 'Active' : 'Off' }}</span>
-    </button>
-
+  <div class="flex items-center justify-end space-x-2 shrink-0 min-w-0">
     <!-- Theme Toggle Button -->
     <button
       (click)="editor.toggleDarkMode()"
@@ -264,15 +253,6 @@
 </ng-template>
 
 <ng-template #toolsMenuItems>
-  <button (click)="ui.openSnippetsModal(); ui.closeMenus()" class="w-full text-left px-3 py-1.5 hover:bg-sky-500 hover:text-white flex items-center justify-between">
-    <span>Snippet Rules & Triggers</span>
-    <span class="text-sky-400 font-semibold">{{ snippets.snippetRules().length }}</span>
-  </button>
-  <button (click)="snippets.toggleAutoReplace(); ui.closeMenus()" class="w-full text-left px-3 py-1.5 hover:bg-sky-500 hover:text-white flex items-center justify-between">
-    <span>Auto-Replace Snippets</span>
-    <span class="font-bold">{{ snippets.autoReplaceEnabled() ? 'ON' : 'OFF' }}</span>
-  </button>
-  <div class="my-1 border-t border-slate-200 dark:border-slate-700"></div>
   <button (click)="editor.transformSelection('upper'); ui.closeMenus()" class="w-full text-left px-3 py-1.5 hover:bg-sky-500 hover:text-white">
     Convert Selection to UPPERCASE
   </button>

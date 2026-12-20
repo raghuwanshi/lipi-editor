@@ -11,9 +11,8 @@ import {
 import { CommonModule } from '@angular/common';
 import { EditorService } from '../../services/editor.service';
 import { UiStateService } from '../../services/ui-state.service';
-import { SnippetService } from '../../services/snippet.service';
 import { LineNumbersComponent } from '../line-numbers/line-numbers.component';
-import { APP_PLUGINS, EditorInputEventContext } from '../../core/plugin.token';
+import { APP_PLUGINS, EditorInputEventContext, EditorKeyDownEventContext } from '../../core/plugin.token';
 import * as EC from '../../constants/editor.constants';
 import { LineNumberInfo } from '../../models/line-number.model';
 
@@ -45,11 +44,11 @@ export class EditorComponent implements AfterViewInit, OnDestroy {
 
   protected readonly editor = inject(EditorService);
   protected readonly ui = inject(UiStateService);
-  protected readonly snippets = inject(SnippetService);
   private readonly plugins = inject(APP_PLUGINS, { optional: true }) ?? [];
 
   private resizeObserver: ResizeObserver | null = null;
   private rafId: number | null = null;
+  private lastKeyShift = false;
 
   constructor() {
     effect(() => {
@@ -189,39 +188,22 @@ export class EditorComponent implements AfterViewInit, OnDestroy {
   onEditorInput(event: Event): void {
     if (!this.editorArea) return;
     const textarea = this.editorArea.nativeElement;
-    const pos = textarea.selectionStart;
 
-    // 1. Check Snippet trigger on the characters immediately before caret (O(1) lookback)
-    const lookback = textarea.value.substring(Math.max(0, pos - EC.SNIPPET_LOOKBACK_CHAR_COUNT), pos);
-    const snippetMatch = this.snippets.findMatchingSnippet(lookback, pos);
-
-    if (snippetMatch) {
-      // Use setRangeText for instant snippet replacement and push delta to history
-      this.editor.applyRangeEdit(
-        snippetMatch.start,
-        snippetMatch.end,
-        snippetMatch.replacement,
-        'end'
-      );
-      this.scheduleLineHeightUpdate();
-      this.syncGutterScroll();
-      return;
-    }
-
-    // 2. Coalesce user typing into lightweight delta steps
+    // 1. Coalesce user typing into lightweight delta steps
     this.editor.recordTypingInput(event as InputEvent);
     this.editor.updateCaretPosition();
 
-    // 3. Allow plugins (e.g., lexical text-transformer) to inspect/transform ranges
+    // 2. Allow plugins (e.g., text-transformer) to inspect/transform ranges
     const inputCtx: EditorInputEventContext = {
       editor: this.editor,
-      snippets: this.snippets,
       ui: this.ui,
       caretPos: textarea.selectionStart,
       selectionEnd: textarea.selectionEnd,
       text: textarea.value,
       inputEvent: event as InputEvent,
+      shiftKey: this.lastKeyShift,
     };
+    this.lastKeyShift = false;
     for (const plugin of this.plugins) {
       if (plugin.onEditorInput?.(inputCtx)) {
         break;
@@ -233,6 +215,26 @@ export class EditorComponent implements AfterViewInit, OnDestroy {
   }
 
   onKeyDown(event: KeyboardEvent): void {
+    this.lastKeyShift = event.shiftKey;
+
+    if (this.editorArea) {
+      const textarea = this.editorArea.nativeElement;
+      const keyCtx: EditorKeyDownEventContext = {
+        editor: this.editor,
+        ui: this.ui,
+        caretPos: textarea.selectionStart,
+        selectionEnd: textarea.selectionEnd,
+        keyEvent: event,
+      };
+      for (const plugin of this.plugins) {
+        if (plugin.onEditorKeyDown?.(keyCtx)) {
+          this.scheduleLineHeightUpdate();
+          this.syncGutterScroll();
+          return;
+        }
+      }
+    }
+
     // Tab key support using setRangeText and range delta
     if (event.key === 'Tab') {
       event.preventDefault();

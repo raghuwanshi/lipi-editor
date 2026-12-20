@@ -2,7 +2,6 @@ import { ChangeDetectionStrategy, Component, inject, output, signal } from '@ang
 import { CommonModule } from '@angular/common';
 import { EditorService } from '../../services/editor.service';
 import { UiStateService } from '../../services/ui-state.service';
-import { SnippetService } from '../../services/snippet.service';
 import { FONT_OPTIONS } from '../../models/editor-options.model';
 import { APP_PLUGINS, AppPlugin, PluginMenuGroup } from '../../core/plugin.token';
 import * as EC from '../../constants/editor.constants';
@@ -26,7 +25,6 @@ import * as EC from '../../constants/editor.constants';
 export class HeaderComponent {
   protected readonly editor = inject(EditorService);
   protected readonly ui = inject(UiStateService);
-  protected readonly snippets = inject(SnippetService);
   private readonly plugins = inject(APP_PLUGINS, { optional: true }) ?? [];
 
   readonly fontOptions = FONT_OPTIONS;
@@ -45,7 +43,6 @@ export class HeaderComponent {
     } else if (plugin.onExecute) {
       plugin.onExecute({
         editor: this.editor,
-        snippets: this.snippets,
         ui: this.ui,
       });
     }

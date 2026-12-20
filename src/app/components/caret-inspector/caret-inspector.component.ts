@@ -1,7 +1,6 @@
-import { ChangeDetectionStrategy, Component, computed, inject } from '@angular/core';
+import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { EditorService } from '../../services/editor.service';
-import { SnippetService } from '../../services/snippet.service';
 
 @Component({
   selector: 'app-caret-inspector',
@@ -21,9 +20,4 @@ import { SnippetService } from '../../services/snippet.service';
 })
 export class CaretInspectorComponent {
   protected readonly editor = inject(EditorService);
-  protected readonly snippets = inject(SnippetService);
-
-  readonly activeMatchingRule = computed(() =>
-    this.snippets.getActiveMatchingRule(this.editor.textBeforeCaret())
-  );
 }

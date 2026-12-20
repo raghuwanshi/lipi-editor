@@ -18,7 +18,6 @@ export class UiStateService {
   readonly contextMenu = signal<ContextMenuPosition>({ x: 0, y: 0, visible: false });
 
   readonly isFindModalOpen = signal<boolean>(false);
-  readonly isSnippetsModalOpen = signal<boolean>(false);
   readonly isAboutModalOpen = signal<boolean>(false);
   readonly activePluginDialog = signal<PluginDialogState | null>(null);
 
@@ -53,14 +52,6 @@ export class UiStateService {
 
   closeFindModal(): void {
     this.isFindModalOpen.set(false);
-  }
-
-  openSnippetsModal(): void {
-    this.isSnippetsModalOpen.set(true);
-  }
-
-  closeSnippetsModal(): void {
-    this.isSnippetsModalOpen.set(false);
   }
 
   openAboutModal(): void {

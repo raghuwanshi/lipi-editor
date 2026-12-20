@@ -45,24 +45,6 @@
       </div>
     </div>
 
-    <!-- Matching Trigger Rules -->
-    <div>
-      <label class="block text-[10px] uppercase font-bold text-slate-400 tracking-wider mb-1">Live Snippet Matcher</label>
-      @if (activeMatchingRule(); as rule) {
-        <div class="p-2.5 rounded border border-emerald-500/40 bg-emerald-500/10 text-emerald-700 dark:text-emerald-300">
-          <div class="font-bold flex items-center justify-between">
-            <span>Trigger: {{ rule.trigger }}</span>
-            <span class="text-[9px] bg-emerald-500 text-white px-1.5 py-0.5 rounded">MATCH READY</span>
-          </div>
-          <div class="mt-1 text-[11px]">Replaces with: "<span class="font-mono font-semibold">{{ rule.replacement }}</span>"</div>
-        </div>
-      } @else {
-        <div class="p-2 text-slate-400 italic text-[11px] bg-slate-100 dark:bg-slate-800/40 rounded border border-dashed border-slate-300 dark:border-slate-700">
-          No snippet trigger detected right before cursor. Try typing <code class="text-sky-500">:date:</code> or <code class="text-sky-500">:shrug:</code>
-        </div>
-      }
-    </div>
-
     <!-- Quick Replace Action Controls -->
     <div class="pt-2 border-t border-slate-200 dark:border-slate-700">
       <label class="block text-[10px] uppercase font-bold text-slate-400 tracking-wider mb-1.5">Quick Context Transforms</label>

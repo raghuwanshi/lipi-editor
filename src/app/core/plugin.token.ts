@@ -1,6 +1,5 @@
 import { InjectionToken, Provider, Type } from '@angular/core';
 import type { EditorService } from '../services/editor.service';
-import type { SnippetService } from '../services/snippet.service';
 import type { UiStateService } from '../services/ui-state.service';
 
 export type PluginMenuGroup = 'Tools' | 'Export' | 'Format' | 'File' | 'Edit' | 'View' | 'Help';
@@ -12,7 +11,6 @@ export interface TextRange {
 
 export interface PluginContext {
   editor: EditorService;
-  snippets: SnippetService;
   ui: UiStateService;
 }
 
@@ -21,6 +19,13 @@ export interface EditorInputEventContext extends PluginContext {
   selectionEnd: number;
   text: string;
   inputEvent: InputEvent;
+  shiftKey: boolean;
+}
+
+export interface EditorKeyDownEventContext extends PluginContext {
+  caretPos: number;
+  selectionEnd: number;
+  keyEvent: KeyboardEvent;
 }
 
 export interface PluginDialogOptions {
@@ -28,6 +33,20 @@ export interface PluginDialogOptions {
   backdrop?: boolean;
   /** Whether the dialog can be dragged by its header (default: false). */
   draggable?: boolean;
+}
+
+export interface PluginStatusItem {
+  id: string;
+  /** Reactive label (can read Angular signals) displayed in the status bar */
+  text: () => string;
+  /** Optional tooltip */
+  title?: () => string;
+  /** Optional reactive CSS/Tailwind classes for color & styling */
+  className?: () => string;
+  /** Optional reactive CSS/Tailwind classes for a leading status dot */
+  dotClassName?: () => string;
+  /** Optional click handler */
+  onClick?: () => void;
 }
 
 export interface AppPlugin {
@@ -40,6 +59,8 @@ export interface AppPlugin {
   onExecute?: (ctx: PluginContext) => void;
   onInit?: (ctx: PluginContext) => void;
   onEditorInput?: (ctx: EditorInputEventContext) => boolean | void;
+  onEditorKeyDown?: (ctx: EditorKeyDownEventContext) => boolean | void;
+  statusItems?: (ctx: PluginContext) => PluginStatusItem[];
 }
 
 export const APP_PLUGINS = new InjectionToken<AppPlugin[]>('APP_PLUGINS');

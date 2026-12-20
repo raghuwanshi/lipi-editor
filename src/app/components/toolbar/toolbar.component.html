@@ -71,14 +71,6 @@
 
   <!-- Quick Trigger Test Buttons & Caret Context Drawer Toggle -->
   <div class="flex items-center space-x-2 shrink-0">
-    <button
-      (click)="ui.openSnippetsModal()"
-      class="px-2.5 py-1 text-xs font-medium rounded bg-sky-600 hover:bg-sky-500 text-white shadow-sm flex items-center space-x-1 transition-colors"
-    >
-      <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z"/></svg>
-      <span>Snippet Rules</span>
-    </button>
-
     @if (editor.enableCaretInspector()) {
       <button
         (click)="editor.toggleCaretInspector()"
