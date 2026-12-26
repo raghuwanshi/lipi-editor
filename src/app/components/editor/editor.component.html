@@ -17,7 +17,7 @@
     (scroll)="syncGutterScroll()"
     (contextmenu)="onContextMenu($event)"
     (keydown)="onKeyDown($event)"
-    [placeholder]="'Start typing here... Try auto-snippets like :date:, :time:, :shrug:, :todo:'"
+    [placeholder]="'Try menu item: \'Help\' → \'Load Demo Document\'\n...to see how it works.\nOtherwise start typing and see yourself...'"
     class="w-full h-full p-2 bg-transparent resize-none outline-none font-mono leading-normal transition-colors"
     [class.whitespace-pre]="!editor.wordWrap()"
     [class.whitespace-pre-wrap]="editor.wordWrap()"

@@ -63,11 +63,20 @@ export class TextTransformerService {
   }
 
   cycleMode(): void {
-    const order: readonly TextTransformerMode[] = ['instant', 'word', 'line'];
-    this.mode.update((current) => {
-      const nextIdx = (order.indexOf(current) + 1) % order.length;
-      return order[nextIdx];
-    });
+    if (!this.enabled()) {
+      this.enabled.set(true);
+      this.mode.set('instant');
+      return;
+    }
+
+    const current = this.mode();
+    if (current === 'instant') {
+      this.mode.set('word');
+    } else if (current === 'word') {
+      this.mode.set('line');
+    } else {
+      this.enabled.set(false);
+    }
   }
 
   toggleWordLookup(): void {

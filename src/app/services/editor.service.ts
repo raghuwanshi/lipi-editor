@@ -576,17 +576,21 @@ export class EditorService {
   loadSampleText(): void {
     const sample = `# Sample Lipi Editor Document
 
-- Auto-Snippets Test:
-  - Try typing :date:
-  - Try typing :time:
-  - Try typing :shrug:
-  - Try typing :todo:
+You type this:
+    leTin / inglish me.n Taaip karane par bhI aap devanagarii praaroop praapt kar sakate hai.n..
 
-- Real-time Cursor Context Inspector:
-  Inspect text dynamically before and after your cursor on the right panel.
+You get this:
+    लेटिन / इन्ग्लिश में टाइप करने पर भी आप देवनगरी प्रारूप प्राप्त कर सकते हैं।
 
-- Custom Right-Click Context Menu:
-  Right click anywhere inside this text area to convert case, select line, or insert timestamps.`;
+कुछ अन्य उदाहरण:
+
+hindI -> हिन्दी 
+hi.ndI -> हिंदी
+AshutoSha_raghuwa.nshI -> आशुतोष रघुवंशी
+aashutoSh raghuwanshii -> आशुतोष रघुवन्शी
+
+अब आप खुद प्रयास करके देखें...
+`;
 
     this.loadDocument(sample, 'Sample.txt');
   }

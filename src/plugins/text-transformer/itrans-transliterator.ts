@@ -80,7 +80,6 @@ function runItransStep(
         case DEV_CODE.E:         return replace(2, DEV.MATRA_E);
         case DEV_CODE.CANDRA_O:  return replace(2, DEV.MATRA_CANDRA_O);
         case DEV_CODE.O:         return replace(2, DEV.MATRA_O);
-        case DEV_CODE.NA:        return replace(1, DEV_HALANT.NA);
         case DEV_CODE.HA:
           switch (Sec_Prev_Char) {
             case DEV_CODE.KA:  return replace(3, DEV_HALANT.KHA);
@@ -97,12 +96,14 @@ function runItransStep(
             case DEV_CODE.SHA: return replace(3, DEV_HALANT.SSA);
             default:           return replace(1, DEV_HALANT.HA);
           }
-        case DEV_CODE.MA: return replace(1, DEV_HALANT.MA);
         case DEV_CODE.YA:
           if (Sec_Prev_Char === DEV_CODE.GA) {
             return replace(3, DEV_HALANT.JNYA);
           }
           return replace(1, DEV_HALANT.YA);
+        default:
+          if(Sec_Prev_Char === DEV_CODE.RA && isDevanagariConsonant(Cur_Char))
+            return replace(1, String.fromCodePoint(Cur_Char)+DEV.HALANT);
       }
     } else {
       switch (Cur_Char) {
