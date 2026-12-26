@@ -91,7 +91,7 @@ export const TEXT_TRANSFORMER_PLUGIN: AppPlugin = {
     const svc = transformerService;
     if (!svc) return false;
 
-    // 1. Custom snippet triggers (independent of ITRANS enabled state)
+    // 1. Custom snippet triggers (independent of ITrans enabled state)
     if (svc.autoReplaceEnabled()) {
       const lookbackStart = Math.max(0, ctx.caretPos - SNIPPET_LOOKBACK_LIMIT);
       const lookback = ctx.editor.getRangeText(lookbackStart, ctx.caretPos);
@@ -107,7 +107,7 @@ export const TEXT_TRANSFORMER_PLUGIN: AppPlugin = {
       }
     }
 
-    // 2. ITRANS transliteration (with internal language dictionary lookup)
+    // 2. ITrans transliteration (with internal language dictionary lookup)
     if (svc.enabled()) {
       if (applyItransInput(ctx, svc.mode(), (w) => svc.lookupInternalWord(w))) {
         return true;
@@ -148,8 +148,8 @@ export const TEXT_TRANSFORMER_PLUGIN: AppPlugin = {
         id: 'text-transformer-mode',
         text: () =>
           transformerService?.enabled()
-            ? `ITRANS: ${modeLabels[transformerService.mode()]}`
-            : 'ITRANS: Off',
+            ? `ITrans: ${modeLabels[transformerService.mode()]}`
+            : 'ITrans: Off',
         title: () => 'Click to configure Text Transformer (Ctrl+Space to cycle mode)',
         className: () =>
           transformerService?.enabled()

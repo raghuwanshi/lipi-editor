@@ -3,9 +3,9 @@
   [class]="editor.isDarkMode() ? 'bg-slate-800/90 border-slate-700/80 text-slate-200' : 'bg-slate-100 border-slate-300 text-slate-700'"
 >
   <!-- Left Side: Responsive Menus (Hamburger on small screens, Menubar on sm+) -->
-  <div class="flex items-center justify-start shrink-0 min-w-0">
-    <!-- Narrow / Mobile (< 640px): Single Hamburger Menu with Inline Accordion -->
-    <div class="relative sm:hidden">
+  <div class="flex items-center justify-start">
+    <!-- Narrow / Mobile (< 700px): Single Hamburger Menu with Inline Accordion -->
+    <div class="relative min-[700px]:hidden">
       <button
         type="button"
         (click)="toggleHamburgerMenu($event)"
@@ -73,8 +73,8 @@
       }
     </div>
 
-    <!-- Desktop (sm+): Horizontal Menubar -->
-    <div class="hidden sm:flex items-center space-x-0.5">
+    <!-- Desktop (700px+): Horizontal Menubar -->
+    <div class="hidden min-[700px]:flex items-center space-x-0.5 shrink-0">
       @for (menu of [
         { id: 'file', label: 'File', width: 'w-48', tpl: fileMenuItems, hidden: false },
         { id: 'edit', label: 'Edit', width: 'w-52', tpl: editMenuItems, hidden: false },

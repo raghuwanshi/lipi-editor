@@ -12,7 +12,7 @@ import { TextTransformerMode, TextTransformerService } from './text-transformer.
       <!-- Enable / Disable Transliteration -->
       <label class="flex items-start justify-between gap-3 cursor-pointer">
         <div>
-          <div class="font-semibold text-xs">Enable Hindi ITRANS Transliteration</div>
+          <div class="font-semibold text-xs">Enable Hindi ITrans Transliteration</div>
           <p class="text-[11px] text-slate-400 mt-0.5">
             Converts phonetic Roman keystrokes into Devanagari script.
           </p>
@@ -76,12 +76,12 @@ import { TextTransformerMode, TextTransformerService } from './text-transformer.
         />
       </label>
 
-      <!-- Auto-Replace Snippets Toggle (independent of ITRANS) -->
+      <!-- Auto-Replace Snippets Toggle (independent of ITrans) -->
       <label class="flex items-start justify-between gap-3 pt-3 border-t border-slate-200 dark:border-slate-700 cursor-pointer">
         <div>
           <div class="font-semibold text-xs">Auto-Replace Snippets</div>
           <p class="text-[11px] text-slate-400 mt-0.5">
-            Expands custom snippet triggers (e.g. :date:, :todo:) independently of ITRANS.
+            Expands custom snippet triggers (e.g. :date:, :todo:) independently of ITrans.
           </p>
         </div>
         <input
